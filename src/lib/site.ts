@@ -53,7 +53,7 @@ export const PRODUCTS: Record<ProductId, Product> = {
     ],
     points: [
       { title: 'Four services, one app', body: 'Plumbing, electrical work, car repair where the car is parked, and washroom deep cleaning. Visit charges start at ₹99.' },
-      { title: 'Identity checked with DigiLocker', body: 'Every professional confirms who they are through the Government of India service before taking a single job.' },
+      { title: 'Identity checked by our team', body: 'Every professional sends a government ID and a selfie, and our team checks them by hand before the first job.' },
       { title: 'No surprise bills', body: 'A fixed visit charge is shown before booking, and the customer approves a written quote before work begins.' },
       { title: 'Thirteen Indian languages', body: 'Both apps work in thirteen languages, from Hindi and Hinglish to Tamil, Bengali and Marathi.' },
       { title: 'A fair deal for skilled work', body: 'Professionals choose their own hours, see each job before accepting and keep 85% of every bill.' },
