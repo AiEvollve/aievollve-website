@@ -3,7 +3,7 @@
  * data, and plain-text versions (llms.txt and one Markdown file per page). Built from the same words the
  * pages show, so the two cannot disagree. No ratings, reviews or numbers are claimed.
  */
-import { COPY, LEGAL, PRINCIPLES, PRODUCTS, PRODUCT_LIST, SITE, type ProductId } from './site';
+import { COPY, FAQ, FOUNDERS, LEGAL, SERVICES, STATUS, PRINCIPLES, PRODUCTS, PRODUCT_LIST, SITE, prettyPhone, type ProductId } from './site';
 
 export interface Page { path: string; kind: 'home' | 'product' | 'company' | 'contact' | 'legal'; product?: ProductId; legal?: keyof typeof LEGAL; title: string; description: string }
 
@@ -11,7 +11,7 @@ export const PAGES: Page[] = [
   { path: '/', kind: 'home', title: 'AIEVOLLVE: software that carries the work through', description: 'AIEVOLLVE builds products that take a request from the moment it appears to the moment it is done. Makers of StepFix, on-demand home services in India.' },
   { path: '/products/stepfix', kind: 'product', product: 'stepfix', title: 'StepFix: on-demand home services in India | AIEVOLLVE', description: 'StepFix connects customers in India with identity-verified plumbers, electricians, car mechanics and cleaners. Fixed visit charge, live tracking, and a price you approve first.' },
   { path: '/company', kind: 'company', title: 'Company | AIEVOLLVE', description: 'AIEVOLLVE is a product company based in India. What we make, how we build it, the five rules we work by and where we are today.' },
-  { path: '/contact', kind: 'contact', title: 'Contact | AIEVOLLVE', description: 'Talk to AIEVOLLVE about StepFix in your area, partnerships, working with us, or anything else.' },
+  { path: '/contact', kind: 'contact', title: 'Contact | AIEVOLLVE', description: 'Talk to AIEVOLLVE about StepFix in your area, partnerships, investment, or anything else.' },
   { path: '/privacy', kind: 'legal', legal: 'privacy', title: 'Privacy policy | AIEVOLLVE', description: 'What the AIEVOLLVE website collects and the choices you have.' },
   { path: '/terms', kind: 'legal', legal: 'terms', title: 'Terms of use | AIEVOLLVE', description: 'The terms for using the AIEVOLLVE website.' },
 ];
@@ -26,7 +26,8 @@ const organization = (): Json => ({
   description: PAGES[0].description, slogan: SITE.category,
   ...(SITE.social.length ? { sameAs: SITE.social } : {}),
   ...(SITE.address ? { address: { '@type': 'PostalAddress', streetAddress: SITE.address, addressCountry: 'IN' } } : {}),
-  ...(SITE.email ? { contactPoint: { '@type': 'ContactPoint', contactType: 'general enquiries', email: SITE.email } } : {}),
+  ...(SITE.email || SITE.phone ? { contactPoint: { '@type': 'ContactPoint', contactType: 'general enquiries', ...(SITE.email ? { email: SITE.email } : {}), ...(SITE.phone ? { telephone: `+${SITE.phone}` } : {}) } } : {}),
+  ...(FOUNDERS.length ? { founder: FOUNDERS.map((f) => ({ '@type': 'Person', name: f.name, jobTitle: f.role, ...(f.linkedin ? { sameAs: [f.linkedin] } : {}) })) } : {}),
   brand: PRODUCT_LIST.map((p) => ({ '@type': 'Brand', name: p.name, description: p.descriptor, url: p.url || abs(p.path) })),
 });
 const crumbs = (trail: [string, string][]): Json => ({ '@type': 'BreadcrumbList', itemListElement: trail.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: abs(path) })) });
@@ -38,6 +39,9 @@ export function schemaFor(page: Page): Json {
     const p = PRODUCTS[page.product];
     graph.push({ '@type': 'Service', name: p.name, serviceType: p.descriptor, description: p.summary, url: p.url || abs(p.path), provider: { '@id': ORG }, areaServed: { '@type': 'Country', name: 'India' } });
     graph.push(crumbs([['Home', '/'], [p.name, p.path]]));
+  } else if (page.kind === 'company') {
+    graph.push({ '@type': 'FAQPage', mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
+    graph.push(crumbs([['Home', '/'], ['Company', page.path]]));
   } else if (page.kind !== 'home') graph.push(crumbs([['Home', '/'], [page.title.replace(/ \| AIEVOLLVE$/, ''), page.path]]));
   return { '@context': 'https://schema.org', '@graph': graph };
 }
@@ -45,7 +49,7 @@ export function schemaFor(page: Page): Json {
 // Plain-text versions for AI assistants.
 const li = (items: string[]) => items.map((i) => `- ${i}`).join('\n');
 const mdPath = (path: string) => (path === '/' ? '/index.md' : `${path}.md`);
-const productMd = (id: ProductId) => { const p = PRODUCTS[id]; return `# ${p.name}: ${p.descriptor}\n\n${p.line}\n\n${p.summary}\n\n- **Stage:** ${p.stage}\n- **Made by:** ${SITE.name}${p.url ? `\n- **Website:** ${p.url}` : ''}\n\n## How it works\n\n${p.flow.map((f, i) => `${i + 1}. **${f.label}: ${f.title}.** ${f.body}`).join('\n')}\n\n## What it offers\n\n${p.points.map((x) => `- **${x.title}.** ${x.body}`).join('\n')}`; };
+const productMd = (id: ProductId) => { const p = PRODUCTS[id]; return `# ${p.name}: ${p.descriptor}\n\n${p.line}\n\n${p.summary}\n\n- **Stage:** ${p.stage}\n- **Made by:** ${SITE.name}${p.url ? `\n- **Website:** ${p.url}` : ''}\n\n## How it works\n\n${p.flow.map((f, i) => `${i + 1}. **${f.label}: ${f.title}.** ${f.body}`).join('\n')}\n\n## What it offers\n\n${p.points.map((x) => `- **${x.title}.** ${x.body}`).join('\n')}\n\n## Services\n\n${SERVICES.map((v) => `- **${v.name}:** ${v.covers.join(', ')}.`).join('\n')}`; };
 const facts = () => li([
   `**What it is:** ${SITE.name} is a product company based in India. It builds software that takes real-world work from request to done.`,
   ...PRODUCT_LIST.map((p) => `**${p.name}** (${p.descriptor}): ${p.line} Stage: ${p.stage}.`),
@@ -56,8 +60,8 @@ export function markdownFor(page: Page): string {
   const head = `> Source: ${abs(page.path)}\n\n`;
   if (page.kind === 'home') return `${head}# ${SITE.name}\n\n${COPY.hero.body}\n\n## At a glance\n\n${facts()}\n\n## ${COPY.thesis.title}\n\n${COPY.thesis.body.join('\n\n')}\n\n## Product\n\n${PRODUCT_LIST.map((p) => `### ${p.name}: ${p.descriptor}\n\n${p.summary}\n\nStage: ${p.stage}. More: ${abs(p.path)}`).join('\n\n')}\n\n## ${COPY.principles.title}\n\n${PRINCIPLES.map((x, i) => `${i + 1}. **${x.title}.** ${x.body}`).join('\n')}\n\n## ${COPY.vision.title} ${COPY.vision.tail}\n\n${COPY.vision.body.join('\n\n')}\n\n${COPY.vision.note}\n`;
   if (page.product) return `${head}${productMd(page.product)}\n`;
-  if (page.kind === 'company') return `${head}# ${COPY.company.title}\n\n${COPY.company.lead}\n\n${COPY.company.blocks.map((b) => `## ${b.title}\n\n${b.body}`).join('\n\n')}\n\n## ${COPY.principles.title}\n\n${PRINCIPLES.map((x, i) => `${i + 1}. **${x.title}.** ${x.body}`).join('\n')}\n\n## ${COPY.company.join.title}\n\n${COPY.company.join.body}\n`;
-  if (page.kind === 'contact') return `${head}# ${COPY.contact.title}\n\n${SITE.email ? `Email: ${SITE.email}` : COPY.contact.none}\n\n${COPY.contact.reasons.map((r) => `- **${r.title}.** ${r.body}`).join('\n')}\n`;
+  if (page.kind === 'company') return `${head}# ${COPY.company.title}\n\n${COPY.company.lead}\n\n${COPY.company.blocks.map((b) => `## ${b.title}\n\n${b.body}`).join('\n\n')}${FOUNDERS.length ? `\n\n## ${COPY.company.founder.eyebrow}\n\n${FOUNDERS.map((f) => `- **${f.name}**, ${f.role}.${f.bio ? ` ${f.bio}` : ''}${f.linkedin ? ` ${f.linkedin}` : ''}`).join('\n')}` : ''}\n\n## ${COPY.principles.title}\n\n${PRINCIPLES.map((x, i) => `${i + 1}. **${x.title}.** ${x.body}`).join('\n')}\n\n## ${COPY.company.status.title}\n\n**${COPY.company.status.built}:**\n${li(STATUS.built)}\n\n**${COPY.company.status.next}:**\n${li(STATUS.next)}\n\n## ${COPY.company.faq.title}\n\n${FAQ.map(([q, a]) => `**${q}** ${a}`).join('\n\n')}\n\n## ${COPY.company.join.title}\n\n${COPY.company.join.body}\n`;
+  if (page.kind === 'contact') return `${head}# ${COPY.contact.title}\n\n${[SITE.email ? `Email: ${SITE.email}` : '', SITE.whatsapp ? `WhatsApp: ${prettyPhone(SITE.whatsapp)}` : '', SITE.phone ? `Phone: ${prettyPhone(SITE.phone)}` : ''].filter(Boolean).join('\n') || COPY.contact.none}\n\n${COPY.contact.reasons.map((r) => `- **${r.title}.** ${r.body}`).join('\n')}\n`;
   const doc = LEGAL[page.legal!];
   return `${head}# ${doc.title}\n\nLast updated: ${SITE.legalUpdated}\n\n${doc.intro}\n\n${doc.blocks.map(([h, items]) => `## ${h}\n\n${li(items)}`).join('\n\n')}\n`;
 }

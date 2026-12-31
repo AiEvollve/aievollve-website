@@ -1,7 +1,7 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, CircleDashed, Plus } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Backdrop, Cta, Eyebrow, Section, Stage } from '../components/ui';
-import { COPY, PRINCIPLES, PRODUCT_LIST } from '../lib/site';
+import { COPY, FACTS, FAQ, FOUNDERS, PRINCIPLES, PRODUCT_LIST, STATUS } from '../lib/site';
 
 export default function Company() {
   const c = COPY.company;
@@ -20,7 +20,12 @@ export default function Company() {
         <ul className="points three">{c.blocks.map((b, i) => <li key={b.title} className="reveal glow" style={{ transitionDelay: `${i * 80}ms` }}><span>0{i + 1}</span><h3>{b.title}</h3><p>{b.body}</p></li>)}</ul>
       </Section>
 
-      <Section eyebrow={COPY.products.eyebrow} title={COPY.products.title} className="alt">
+      <Section eyebrow={c.facts.eyebrow} title={c.facts.title} className="alt">
+        <ul className="facts">{FACTS.map(([n, label], i) => <li key={label} className="reveal" style={{ transitionDelay: `${i * 70}ms` }}><b>{n}</b><span>{label}</span></li>)}</ul>
+        <p className="faint facts-note reveal">{c.facts.note}</p>
+      </Section>
+
+      <Section eyebrow={COPY.products.eyebrow} title={COPY.products.title}>
         <div className="rows">
           {PRODUCT_LIST.map((p) => (
             <Link key={p.id} to={p.path} className="rowlink reveal glow" style={{ ['--c' as string]: p.accent }}>
@@ -33,8 +38,39 @@ export default function Company() {
         </div>
       </Section>
 
-      <Section eyebrow={COPY.principles.eyebrow} title={COPY.principles.title}>
+      <Section eyebrow={c.status.eyebrow} title={c.status.title} className="alt">
+        <div className="status">
+          <div className="reveal glow"><h3><Check size={18} aria-hidden="true" />{c.status.built}</h3><ul>{STATUS.built.map((x) => <li key={x}>{x}</li>)}</ul></div>
+          <div className="reveal glow next" style={{ transitionDelay: '90ms' }}><h3><CircleDashed size={18} aria-hidden="true" />{c.status.next}</h3><ul>{STATUS.next.map((x) => <li key={x}>{x}</li>)}</ul></div>
+        </div>
+      </Section>
+
+      {FOUNDERS.length ? (
+        <Section id="founders" eyebrow={c.founder.eyebrow} title={c.founder.title}>
+          <div className={`founders${FOUNDERS.length === 1 ? ' one' : ''}`}>
+            {FOUNDERS.map((f, i) => (
+              <article key={f.name} className="founder reveal glow" style={{ transitionDelay: `${i * 90}ms` }}>
+                {f.photo
+                  ? <img className="face" src={f.photo} alt={f.name} width={112} height={112} loading="lazy" decoding="async" />
+                  : <span className="face" aria-hidden="true">{f.name.split(/\s+/).map((w) => w[0]).filter((_, n, all) => n === 0 || n === all.length - 1).join('').toUpperCase()}</span>}
+                <div>
+                  <h3>{f.name}</h3>
+                  <span className="role">{f.role}</span>
+                  {f.bio ? <p>{f.bio}</p> : null}
+                  {f.linkedin ? <a href={f.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn<ArrowUpRight size={15} aria-hidden="true" /></a> : null}
+                </div>
+              </article>
+            ))}
+          </div>
+        </Section>
+      ) : null}
+
+      <Section eyebrow={COPY.principles.eyebrow} title={COPY.principles.title} className="alt">
         <ol className="principles">{PRINCIPLES.map((p, i) => <li key={p.title} className="reveal glow" style={{ transitionDelay: `${(i % 3) * 80}ms` }}><span>0{i + 1}</span><h3>{p.title}</h3><p>{p.body}</p></li>)}</ol>
+      </Section>
+
+      <Section id="faq" eyebrow={c.faq.eyebrow} title={c.faq.title}>
+        <div className="faq">{FAQ.map(([q, a]) => <details key={q} className="reveal"><summary>{q}<Plus size={18} aria-hidden="true" /></summary><p>{a}</p></details>)}</div>
       </Section>
 
       <Cta title={c.join.title} body={c.join.body} button={COPY.cta.button} />

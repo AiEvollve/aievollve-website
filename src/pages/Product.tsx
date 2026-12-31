@@ -1,7 +1,7 @@
-import { ArrowRight, ArrowUpRight, ChevronRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, ChevronRight } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { Cta, Eyebrow, Flow, NotFound, Photo, ProductArt, Section, Stage } from '../components/ui';
-import { COPY, PRODUCTS, type ProductId } from '../lib/site';
+import { COPY, LANGUAGES, PRODUCTS, SAFETY, SERVICES, type ProductId } from '../lib/site';
 
 const GALLERY = [
   { src: '/images/electrician.jpg', alt: 'An electrician repairing a wall switch', label: 'Electrical' },
@@ -42,7 +42,19 @@ export default function Product() {
         <ul className="points">{p.points.map((x, i) => <li key={x.title} className="reveal glow" style={{ transitionDelay: `${(i % 3) * 80}ms` }}><span>0{i + 1}</span><h3>{x.title}</h3><p>{x.body}</p></li>)}</ul>
       </Section>
 
-      <Section eyebrow="In pictures" title="What it looks like." body="The phone screens on this page are from the StepFix apps. The photographs are AI-made illustrations and do not show real customers.">
+      <Section id="services" eyebrow="Services" title="Four services, each with a fixed visit charge." body="The app shows the visit charge before booking. Repair work is quoted on the spot and starts only after the customer approves it.">
+        <ul className="services">{SERVICES.map((v, i) => <li key={v.name} className="reveal glow" style={{ transitionDelay: `${i * 70}ms` }}><h3>{v.name}</h3><ul>{v.covers.map((x) => <li key={x}><Check size={14} aria-hidden="true" />{x}</li>)}</ul></li>)}</ul>
+      </Section>
+
+      <Section id="safety" eyebrow="Safety" title="Built so both sides can trust the visit." className="alt">
+        <ul className="points">{SAFETY.map((x, i) => <li key={x.title} className="reveal glow" style={{ transitionDelay: `${(i % 3) * 80}ms` }}><span>0{i + 1}</span><h3>{x.title}</h3><p>{x.body}</p></li>)}</ul>
+      </Section>
+
+      <Section id="languages" eyebrow="Languages" title="Thirteen languages, in both apps." body="A customer and a professional can each use the app in their own language.">
+        <ul className="langs reveal">{LANGUAGES.map((l) => <li key={l}>{l}</li>)}</ul>
+      </Section>
+
+      <Section eyebrow="In pictures" className="alt" title="What it looks like." body="The phone screens on this page are from the StepFix apps. The photographs are AI-made illustrations and do not show real customers.">
         <div className="gallery">{GALLERY.map((g, i) => <div key={g.src} className="reveal" style={{ transitionDelay: `${i * 80}ms` }}><Photo src={g.src} alt={g.alt} ratio="4 / 5" /><span>{g.label}</span></div>)}</div>
       </Section>
 

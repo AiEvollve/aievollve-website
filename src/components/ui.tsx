@@ -110,7 +110,8 @@ export function Footer() {
         <div className="foot-grid">
           <div className="foot-brand"><Logo /><p>{f.line}</p></div>
           <div><h3>{f.products}</h3>{PRODUCT_LIST.map((p) => <Link key={p.id} to={p.path}>{p.name}</Link>)}</div>
-          <div><h3>{f.company}</h3><Link to="/company">Company</Link><Link to="/contact">Contact</Link>{SITE.social.map((s) => <a key={s} href={s} target="_blank" rel="noopener noreferrer">{socialName(s)}<ArrowUpRight size={13} /></a>)}</div>
+          <div><h3>{f.company}</h3><Link to="/company">Company</Link><Link to="/contact">Contact</Link></div>
+          {SITE.social.length ? <div><h3>{f.follow}</h3>{SITE.social.map((s) => <a key={s} href={s} target="_blank" rel="noopener noreferrer">{socialName(s)}<ArrowUpRight size={13} /></a>)}</div> : null}
           <div><h3>{f.legal}</h3><Link to="/privacy">Privacy policy</Link><Link to="/terms">Terms of use</Link></div>
         </div>
         <div className="foot-end"><span>© {new Date().getFullYear()} {SITE.legalName}. {f.rights}</span><span>{SITE.address || SITE.category}</span></div>
