@@ -1,13 +1,21 @@
-import { ArrowRight, ArrowUpRight, Check, ChevronRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Car, Check, ChevronRight, Droplets, FileCheck, Handshake, IdCard, KeyRound, Languages, LayoutGrid, Layers, LifeBuoy, MapPin, MessageCircle, ReceiptText, ShieldCheck, ShowerHead, Zap } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
-import { Cta, Eyebrow, Flow, NotFound, Photo, ProductArt, Section, Stage } from '../components/ui';
+import { Cta, Eyebrow, Flow, IconTile, NotFound, ProductArt, Screens, Section, Stage, type Shot } from '../components/ui';
 import { COPY, LANGUAGES, PRODUCTS, SAFETY, SERVICES, type ProductId } from '../lib/site';
 
-const GALLERY = [
-  { src: '/images/electrician.jpg', alt: 'An electrician repairing a wall switch', label: 'Electrical' },
-  { src: '/images/door.jpg', alt: 'A customer opening her door to a service professional', label: 'At your door' },
-  { src: '/images/partner.jpg', alt: 'A service professional with his tool bag and scooter', label: 'For professionals' },
-  { src: '/images/sofa.jpg', alt: 'A customer booking a service from her sofa', label: 'Booked in a minute' },
+/** Icons for the cards, in the same order as the lists in site.ts. */
+const POINT_ICONS = [LayoutGrid, ShieldCheck, ReceiptText, Languages, Handshake, Layers];
+const SERVICE_ICONS = [Droplets, Zap, Car, ShowerHead];
+const SAFETY_ICONS = [IdCard, MapPin, KeyRound, FileCheck, MessageCircle, LifeBuoy];
+const GALLERY: Shot[] = [
+  { src: '/images/home.jpg', alt: 'StepFix app: the home screen with four services', label: 'Customer: home' },
+  { src: '/images/accepted.jpg', alt: 'StepFix app: a professional has accepted the request', label: 'Customer: who is coming' },
+  { src: '/images/tracking.jpg', alt: 'StepFix app: a professional on the way, shown on a live map', label: 'Customer: live map' },
+  { src: '/images/quote.jpg', alt: 'StepFix app: a quote waiting for the customer to approve', label: 'Customer: the quote' },
+  { src: '/images/p-home.jpg', alt: 'StepFix partner app: the home screen', label: 'Professional: home' },
+  { src: '/images/p-offer.jpg', alt: 'StepFix partner app: a new job offer', label: 'Professional: job offer' },
+  { src: '/images/p-riding.jpg', alt: 'StepFix partner app: directions to the customer', label: 'Professional: on the way' },
+  { src: '/images/p-earnings.jpg', alt: 'StepFix partner app: earnings', label: 'Professional: earnings' },
 ];
 
 /** The product page: what it is, how a job moves through it, what it offers and where it stands. */
@@ -39,23 +47,23 @@ export default function Product() {
       </Section>
 
       <Section eyebrow={p.audience} title={`What ${p.name} offers`} className="alt">
-        <ul className="points">{p.points.map((x, i) => <li key={x.title} className="reveal glow" style={{ transitionDelay: `${(i % 3) * 80}ms` }}><span>0{i + 1}</span><h3>{x.title}</h3><p>{x.body}</p></li>)}</ul>
+        <ul className="points">{p.points.map((x, i) => <li key={x.title} className="reveal glow" style={{ transitionDelay: `${(i % 3) * 80}ms` }}><IconTile icon={POINT_ICONS[i % POINT_ICONS.length]} /><h3>{x.title}</h3><p>{x.body}</p></li>)}</ul>
       </Section>
 
       <Section id="services" eyebrow="Services" title="Four services, each with a fixed visit charge." body="The app shows the visit charge before booking. Repair work is quoted on the spot and starts only after the customer approves it.">
-        <ul className="services">{SERVICES.map((v, i) => <li key={v.name} className="reveal glow" style={{ transitionDelay: `${i * 70}ms` }}><h3>{v.name}</h3><ul>{v.covers.map((x) => <li key={x}><Check size={14} aria-hidden="true" />{x}</li>)}</ul></li>)}</ul>
+        <ul className="services">{SERVICES.map((v, i) => <li key={v.name} className="reveal glow" style={{ transitionDelay: `${i * 70}ms` }}><header><IconTile icon={SERVICE_ICONS[i % SERVICE_ICONS.length]} /><h3>{v.name}</h3></header><ul>{v.covers.map((x) => <li key={x}><Check size={14} aria-hidden="true" />{x}</li>)}</ul></li>)}</ul>
       </Section>
 
       <Section id="safety" eyebrow="Safety" title="Built so both sides can trust the visit." className="alt">
-        <ul className="points">{SAFETY.map((x, i) => <li key={x.title} className="reveal glow" style={{ transitionDelay: `${(i % 3) * 80}ms` }}><span>0{i + 1}</span><h3>{x.title}</h3><p>{x.body}</p></li>)}</ul>
+        <ul className="points">{SAFETY.map((x, i) => <li key={x.title} className="reveal glow" style={{ transitionDelay: `${(i % 3) * 80}ms` }}><IconTile icon={SAFETY_ICONS[i % SAFETY_ICONS.length]} /><h3>{x.title}</h3><p>{x.body}</p></li>)}</ul>
       </Section>
 
       <Section id="languages" eyebrow="Languages" title="Thirteen languages, in both apps." body="A customer and a professional can each use the app in their own language.">
         <ul className="langs reveal">{LANGUAGES.map((l) => <li key={l}>{l}</li>)}</ul>
       </Section>
 
-      <Section eyebrow="In pictures" className="alt" title="What it looks like." body="The phone screens on this page are from the StepFix apps. The photographs are AI-made illustrations and do not show real customers.">
-        <div className="gallery">{GALLERY.map((g, i) => <div key={g.src} className="reveal" style={{ transitionDelay: `${i * 80}ms` }}><Photo src={g.src} alt={g.alt} ratio="4 / 5" /><span>{g.label}</span></div>)}</div>
+      <Section eyebrow="In pictures" className="alt" title="What it looks like." body="Every screen here is from the StepFix apps: four from the customer app and four from the app professionals use.">
+        <Screens items={GALLERY} />
       </Section>
 
       <Cta title="Bring StepFix to your area." body="We talk to housing societies, partners and service professionals as StepFix opens area by area." button={COPY.cta.button} />

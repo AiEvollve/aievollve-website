@@ -1,6 +1,8 @@
-import { ArrowRight, ArrowUpRight, Check, CircleDashed, Plus } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Boxes, Check, CircleDashed, Layers, Plus, Sprout } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { Backdrop, Cta, Eyebrow, Section, Stage } from '../components/ui';
+import { Backdrop, Cta, Face, Eyebrow, IconTile, PRINCIPLE_ICONS, Section, Stage } from '../components/ui';
+
+const BLOCK_ICONS = [Boxes, Layers, Sprout];
 import { COPY, FACTS, FAQ, FOUNDERS, PRINCIPLES, PRODUCT_LIST, STATUS } from '../lib/site';
 
 export default function Company() {
@@ -8,7 +10,7 @@ export default function Company() {
   return (
     <>
       <section className="hero short">
-        <Backdrop src="/images/city.jpg" position="center 35%" />
+        <Backdrop src="/images/delhi.jpg" position="center 70%" />
         <div className="wrap hero-in">
           <Eyebrow>{c.eyebrow}</Eyebrow>
           <h1 className="lines"><span><i>{c.title}</i></span></h1>
@@ -17,7 +19,7 @@ export default function Company() {
       </section>
 
       <Section>
-        <ul className="points three">{c.blocks.map((b, i) => <li key={b.title} className="reveal glow" style={{ transitionDelay: `${i * 80}ms` }}><span>0{i + 1}</span><h3>{b.title}</h3><p>{b.body}</p></li>)}</ul>
+        <ul className="points three">{c.blocks.map((b, i) => <li key={b.title} className="reveal glow" style={{ transitionDelay: `${i * 80}ms` }}><IconTile icon={BLOCK_ICONS[i % BLOCK_ICONS.length]} /><h3>{b.title}</h3><p>{b.body}</p></li>)}</ul>
       </Section>
 
       <Section eyebrow={c.facts.eyebrow} title={c.facts.title} className="alt">
@@ -50,9 +52,7 @@ export default function Company() {
           <div className={`founders${FOUNDERS.length === 1 ? ' one' : ''}`}>
             {FOUNDERS.map((f, i) => (
               <article key={f.name} className="founder reveal glow" style={{ transitionDelay: `${i * 90}ms` }}>
-                {f.photo
-                  ? <img className="face" src={f.photo} alt={f.name} width={112} height={112} loading="lazy" decoding="async" />
-                  : <span className="face" aria-hidden="true">{f.name.split(/\s+/).map((w) => w[0]).filter((_, n, all) => n === 0 || n === all.length - 1).join('').toUpperCase()}</span>}
+                <Face name={f.name} photo={f.photo} />
                 <div>
                   <h3>{f.name}</h3>
                   <span className="role">{f.role}</span>
@@ -62,11 +62,12 @@ export default function Company() {
               </article>
             ))}
           </div>
+          <p className="more reveal"><Link className="btn ghost" to="/founders">{COPY.about.founders.link}<ArrowRight size={18} aria-hidden="true" /></Link></p>
         </Section>
       ) : null}
 
       <Section eyebrow={COPY.principles.eyebrow} title={COPY.principles.title} className="alt">
-        <ol className="principles">{PRINCIPLES.map((p, i) => <li key={p.title} className="reveal glow" style={{ transitionDelay: `${(i % 3) * 80}ms` }}><span>0{i + 1}</span><h3>{p.title}</h3><p>{p.body}</p></li>)}</ol>
+        <ol className="principles">{PRINCIPLES.map((p, i) => <li key={p.title} className="reveal glow" style={{ transitionDelay: `${(i % 3) * 80}ms` }}><IconTile icon={PRINCIPLE_ICONS[i]} /><h3>{p.title}</h3><p>{p.body}</p></li>)}</ol>
       </Section>
 
       <Section id="faq" eyebrow={c.faq.eyebrow} title={c.faq.title}>

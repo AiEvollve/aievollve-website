@@ -19,7 +19,7 @@ The company is early, and the site says so. Keep it that way:
 - No customer names, numbers, team members, ratings or results unless they are real.
 - StepFix shows its real stage (`stage` in `src/lib/site.ts`).
 - Do not add other products or plans to the site until the company decides to announce them.
-- The StepFix phone screens are real app screens. The photographs are AI-made and the site says so.
+- Every picture is real. The phone screens are from the StepFix apps. The photographs are public domain: the orbital sunrise on the home page (NASA, iss074e0784492) and New Delhi at night on the company page (NASA, iss073e0685684) come from images.nasa.gov, and Mumbai at night (Vidur Malhotra) comes from Wikimedia Commons, "Mumbai Festive Night.jpg". The footer credits them.
 
 ## Design
 
@@ -75,5 +75,5 @@ Every build writes, from the same words the pages show:
 
 1. Fill `.env` (domain and contact email at least) and run `npm run build`.
 2. Have a lawyer read the Privacy and Terms pages.
-3. Replace the AI-made photographs in `public/images/` with real ones when you have them (keep the file names).
+3. Add your own photographs of real StepFix jobs to `public/images/` when you have them. There are no photographs of people on the site yet, on purpose: free stock sites would not allow automatic downloads, and the freely licensed photos of tradespeople that were available showed identifiable strangers.
 4. Upload `dist/` to any static host.

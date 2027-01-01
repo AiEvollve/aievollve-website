@@ -39,7 +39,7 @@ export function useMotion() {
       const max = document.documentElement.scrollHeight - innerHeight;
       document.documentElement.style.setProperty('--progress', String(max > 0 ? Math.min(1, scrollY / max) : 0));
       for (const el of document.querySelectorAll<HTMLElement>('[data-par]')) {
-        const box = el.parentElement!.getBoundingClientRect();
+        const box = (el.closest('.backdrop') ?? el.parentElement!).getBoundingClientRect();
         if (box.bottom < -200 || box.top > innerHeight + 200) continue;
         const offset = (box.top + box.height / 2 - innerHeight / 2) * Number(el.dataset.par || 0.1);
         el.style.transform = `translate3d(0, ${(-offset).toFixed(1)}px, 0) scale(1.16)`;

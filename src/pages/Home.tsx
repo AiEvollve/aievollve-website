@@ -1,10 +1,16 @@
 import { ArrowRight, Check } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { Backdrop, Cta, Eyebrow, Flow, Marquee, Mark, Photo, ProductArt, Section, Stage } from '../components/ui';
+import { Backdrop, Cta, Eyebrow, Flow, IconTile, Marquee, Mark, PRINCIPLE_ICONS, ProductArt, Screens, Section, Stage, type Shot } from '../components/ui';
 import { COPY, PRINCIPLES, PRODUCTS, SITE } from '../lib/site';
 
 const WORDS = ['Verified professionals', 'Live tracking', 'Clear prices', 'Thirteen languages', 'Approve before work starts', 'Private chat and calls', 'Fair earnings', 'Built in India'];
 const RAIL = ['manual', 'assisted', 'autonomous'];
+const SCREENS: Shot[] = [
+  { src: '/images/home.jpg', alt: 'StepFix app: the home screen with four services', label: 'Pick a service' },
+  { src: '/images/describe.jpg', alt: 'StepFix app: describing the problem', label: 'Say what is wrong' },
+  { src: '/images/tracking.jpg', alt: 'StepFix app: a professional on the way, shown on a live map', label: 'Follow the visit live' },
+  { src: '/images/quote.jpg', alt: 'StepFix app: a quote waiting for the customer to approve', label: 'Approve the price first' },
+];
 
 export default function Home() {
   const { hero, thesis, products, how, principles, vision, cta } = COPY;
@@ -12,7 +18,7 @@ export default function Home() {
   return (
     <>
       <section className="hero">
-        <Backdrop src="/images/city.jpg" position="center 55%" />
+        <Backdrop src="/images/hero.jpg" large="/images/hero-4k.jpg" full strength={0.06} position="center 30%" />
         <div className="wrap hero-in">
           <Eyebrow>{hero.eyebrow}</Eyebrow>
           <h1 className="lines"><span><i>{hero.title[0]}</i></span><span><i><em>{hero.title[1]}</em></i></span></h1>
@@ -54,9 +60,7 @@ export default function Home() {
           </div>
           <ProductArt product={p} big />
         </article>
-        <div className="strip">
-          {[['/images/electrician.jpg', 'An electrician repairing a wall switch'], ['/images/door.jpg', 'A customer opening her door to a service professional'], ['/images/partner.jpg', 'A service professional with his tool bag and scooter'], ['/images/sofa.jpg', 'A customer booking a service from her sofa']].map(([src, alt], i) => <div key={src} className="reveal" style={{ transitionDelay: `${i * 80}ms` }}><Photo src={src} alt={alt} ratio="4 / 5" /></div>)}
-        </div>
+        <Screens items={SCREENS} />
       </Section>
 
       <Section id="how" eyebrow={how.eyebrow} title={how.title} body={how.body}>
@@ -65,7 +69,7 @@ export default function Home() {
 
       <Section id="principles" eyebrow={principles.eyebrow} title={principles.title} className="alt">
         <ol className="principles">
-          {PRINCIPLES.map((x, i) => <li key={x.title} className="reveal glow" style={{ transitionDelay: `${(i % 3) * 80}ms` }}><span>0{i + 1}</span><h3>{x.title}</h3><p>{x.body}</p></li>)}
+          {PRINCIPLES.map((x, i) => <li key={x.title} className="reveal glow" style={{ transitionDelay: `${(i % 3) * 80}ms` }}><IconTile icon={PRINCIPLE_ICONS[i]} /><h3>{x.title}</h3><p>{x.body}</p></li>)}
         </ol>
       </Section>
 
@@ -77,7 +81,7 @@ export default function Home() {
           </div>
           <ul className="tree reveal" aria-label="The company and its product">
             <li className="root"><Mark size={34} live /><div><b>{SITE.name}</b><span>{SITE.category}</span></div></li>
-            <li style={{ ['--c' as string]: p.accent }}><i /><div><b><Link to={p.path}>{p.name}</Link></b><span>{p.descriptor}</span></div></li>
+            <li style={{ ['--c' as string]: p.accent }}><img className="app-icon" src="/images/stepfix-icon.png" alt="StepFix app icon" width={40} height={40} loading="lazy" decoding="async" /><div><b><Link to={p.path}>{p.name}</Link></b><span>{p.descriptor}</span></div></li>
             <li className="open"><i /><div><b>What comes next</b><span>Named when there is something built, not before</span></div></li>
           </ul>
         </div>

@@ -25,9 +25,32 @@ const DETAILS = {
    * The people who started the company, in the order they are shown. An empty list hides the section.
    * photo: a file in public/images, for example /images/rishav.jpg. Empty shows the initials.
    */
+  /**
+   * quote and said are the founder's own words, shown with their name on the Founders and About pages.
+   * They must be approved by that founder before the site goes live. Empty hides them.
+   * focus is what that founder looks after day to day.
+   */
   founders: [
-    { name: 'Rishav Kumar', role: 'Founder & CTO', bio: 'Leads product and engineering at AIEVOLLVE.', linkedin: '', photo: '' },
-    { name: 'Vijay Pratap Singh', role: 'Co-founder & CEO', bio: 'Leads the company and its business.', linkedin: '', photo: '' },
+    {
+      name: 'Rishav Kumar', role: 'Founder & CTO', bio: 'Leads product and engineering at AIEVOLLVE.', linkedin: '', photo: '',
+      quote: 'Software should not stop at the record. If the tap is still leaking after the app says "booked", we have not built anything yet.',
+      said: [
+        'We built all four pieces ourselves: the customer app, the partner app, the dispatch server and the office console. The gaps between them are where jobs get lost.',
+        'A good screen answers three things before anyone asks: who is coming, when, and what it will cost.',
+        'I would rather ship one thing that works in thirteen languages than ten things that work in one.',
+      ],
+      focus: ['The customer app and the partner app', 'The dispatch server that matches each request', 'The office console for bookings, identity review and payouts', 'Safety and clear pricing, built in from the start'],
+    },
+    {
+      name: 'Vijay Pratap Singh', role: 'Co-founder & CEO', bio: 'Leads the company and its business.', linkedin: '', photo: '',
+      quote: 'Trust is the real product. A customer opens the door to a stranger, and a professional gives us a day of their work. We have to earn both, every single job.',
+      said: [
+        'We would rather open one area properly than announce ten. Growth we cannot serve well is not growth.',
+        'A fair deal for the person doing the work is not charity. It is how good work keeps coming back.',
+        'We are early, and we say so. People forgive a young company. They do not forgive a company that pretended.',
+      ],
+      focus: ['Where the company is going', 'Bringing StepFix to new areas, one at a time', 'Housing societies, service professionals and partners', 'Investors and the business side'],
+    },
   ],
 };
 
@@ -39,12 +62,13 @@ export const SITE = {
   email: clean(env.VITE_CONTACT_EMAIL) || DETAILS.contactEmail,
   legalName: clean(env.VITE_COMPANY_LEGAL_NAME) || DETAILS.legalName || 'AIEVOLLVE',
   address: clean(env.VITE_COMPANY_ADDRESS) || DETAILS.address,
-  social: Object.values(DETAILS.social).map((x) => x.trim()).filter(Boolean),
+  social: Object.values(DETAILS.social).map((x) => x.trim()).filter((x) => /^https:\/\//i.test(x)), // https links only
   /** Digits only, with the country code, for example 919876543210. */
   phone: (clean(env.VITE_CONTACT_PHONE) || DETAILS.phone).replace(/[^\d]/g, ''),
   whatsapp: (clean(env.VITE_CONTACT_WHATSAPP) || DETAILS.whatsapp).replace(/[^\d]/g, ''),
   /** Where the contact form posts to (a form-delivery service). Empty = the form opens the visitor's own email or WhatsApp. */
-  formUrl: clean(env.VITE_CONTACT_FORM_URL),
+  // Only an https address is accepted, so a message can never be sent over an open connection.
+  formUrl: /^https:\/\//i.test(clean(env.VITE_CONTACT_FORM_URL)) ? clean(env.VITE_CONTACT_FORM_URL) : '',
   formKey: clean(env.VITE_CONTACT_FORM_KEY),
   gaId: clean(env.VITE_GA_ID),
   googleVerification: clean(env.VITE_GOOGLE_SITE_VERIFICATION),
@@ -61,8 +85,9 @@ export const prettyPhone = (digits: string) => (digits.length === 12 && digits.s
 /** How a message can reach us. With none of these set, the Contact page says so instead of showing a form that goes nowhere. */
 export const canReach = Boolean(SITE.formUrl || SITE.email || SITE.whatsapp);
 
-/** The founders shown on the Company page. Nothing is invented: entries without a name are left out. */
-export interface Founder { name: string; role: string; bio: string; linkedin: string; photo: string }
+/** The founders shown on the Founders, About and Company pages. Nothing is invented: entries without a name are left out. */
+export interface Founder { name: string; role: string; bio: string; linkedin: string; photo: string; quote: string; said: string[]; focus: string[] }
+export const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).filter((_, n, all) => n === 0 || n === all.length - 1).join('').toUpperCase();
 export const FOUNDERS: Founder[] = DETAILS.founders.filter((f) => f.name.trim());
 
 export type ProductId = 'stepfix';
@@ -188,9 +213,76 @@ export const COPY = {
     faq: { eyebrow: 'Questions', title: 'Asked often.' },
     join: { title: 'Talk to us', body: 'If you want StepFix in your area, want to partner with us, or want to know where the company is going, write to us.' },
   },
+  about: {
+    eyebrow: 'About', title: 'One test for everything we build: did the job get done?',
+    lead: 'AIEVOLLVE is a product company based in India. We make software for the part of everyday work that still happens by phone call, by guesswork and by trust in a stranger.',
+    story: { eyebrow: 'Why we exist', title: 'The work between "booked" and "done" is still done by hand.', caption: 'Sunrise over the Earth, photographed from the International Space Station. NASA.' },
+    stand: {
+      eyebrow: 'What we stand for', title: 'A mission, a direction and a promise.',
+      items: [
+        { label: 'Mission', title: 'Carry the work through', body: 'Take an everyday request from the moment it is reported to the moment it is finished and paid for, and let the customer see every step on the way.' },
+        { label: 'Direction', title: 'Start with the home, then go further', body: 'Many everyday services have the same shape: a problem, a skilled person, and too much effort lost between the two. StepFix is where we start, not where we stop.' },
+        { label: 'Promise', title: 'Say only what is true', body: 'We are early. We publish what is built and what comes next, and we do not publish customer or revenue figures until there are real ones to show.' },
+      ],
+    },
+    path: {
+      eyebrow: 'The path so far', title: 'From an idea to a working system.',
+      steps: [
+        { label: 'The idea', title: 'Software that finishes the job', body: 'Most apps store what happened. We set out to build for the gap in between: finding the right person, agreeing the price, and getting the work done.' },
+        { label: 'Built', title: 'Four pieces of software, made in-house', body: 'A customer app, a partner app, a dispatch server and an office console, working together in thirteen Indian languages.' },
+        { label: 'Now', title: 'Opening area by area', body: 'StepFix is built and is being readied for its first service area. It is not open to the public yet, and we say that plainly.' },
+        { label: 'Next', title: 'One careful step at a time', body: 'Release on the app stores, open the first area, add online payments next to cash, then add more services one by one.' },
+      ],
+    },
+    different: {
+      eyebrow: 'How we work', title: 'Four habits you will notice.',
+      items: [
+        { title: 'We build the whole thing', body: 'Not one app with the hard parts left to phone calls. Both apps, the server and the office console are ours, so a job cannot fall between them.' },
+        { title: 'Safety comes first, not later', body: 'Identity checks by hand, a start code only the customer holds, and chat and calls that keep phone numbers private.' },
+        { title: 'The price is agreed before the work', body: 'A fixed visit charge shown before booking, and a written quote the customer approves before a repair begins.' },
+        { title: 'Everyone can use it', body: 'Thirteen Indian languages in both apps, because a tool that only works in English leaves most people out.' },
+      ],
+    },
+    founders: { eyebrow: 'Founders', title: 'The two people behind it.', link: 'Meet the founders' },
+    more: { eyebrow: 'Keep reading', title: 'More about the company.', items: [['StepFix', 'The product, screen by screen.', '/products/stepfix'], ['Founders', 'Who is building this, in their own words.', '/founders'], ['Company', 'Facts, status and common questions.', '/company']] as [string, string, string][] },
+    join: { title: 'Want to know more?', body: 'Ask us anything about the company, StepFix, or where we are going next.' },
+  },
+  founders: {
+    eyebrow: 'Founders', title: 'Two founders, one promise: the job gets done.',
+    lead: 'AIEVOLLVE is led by its two founders. One builds the product; the other builds the company around it. This is who they are and what they believe.',
+    focus: 'Looks after', said: 'In their words',
+    letter: {
+      eyebrow: 'A note from the founders', title: 'Why we are building this.',
+      body: [
+        'Everyone knows the feeling. Something breaks at home, and the repair turns into three phone calls, a long wait, a stranger at the door and a bill nobody agreed to.',
+        'We do not think that is a people problem. The people who do this work are skilled. What is missing is everything around them: a clear request, a fair price agreed first, a way to know who is coming, and a way to be paid without an argument.',
+        'So we built that, end to end, and called it StepFix. It is early. It will open one area at a time, and we will tell you plainly where it stands at every step.',
+        'If you want it where you live, want to work with us, or simply want to ask a hard question, write to us. We read every message.',
+      ],
+    },
+    shared: { eyebrow: 'What we agree on', title: 'Five rules both of us build by.' },
+    join: { title: 'Write to the founders', body: 'Housing societies, service professionals, partners and investors: your message reaches us directly.' },
+  },
   contact: {
     eyebrow: 'Contact', title: 'Talk to us.', body: 'Write a few lines below, or use any of the direct ways to reach us.',
     none: 'Our contact details will be listed here shortly.',
+    pick: { eyebrow: 'Start here', title: 'What would you like to talk about?', body: 'Pick one and the form below is set up for it.', action: 'Write about this' },
+    include: ['Your area, and roughly how many homes or offices', 'Your business or trade, and the city you work in', 'Who you are and what you would like to know', 'Anything at all, in your own words'],
+    next: {
+      title: 'What happens next',
+      steps: [['You write', 'A few lines are enough. Tell us who you are and what you need.'], ['We read it', 'Every message is read by a person, not sorted by a robot.'], ['We reply by email', 'The reply comes to the address you give in the form.']] as [string, string][],
+    },
+    know: {
+      eyebrow: 'Good to know', title: 'Before you write.',
+      items: [
+        { title: 'Where we are', body: 'AIEVOLLVE is based in India. StepFix will open area by area, starting with its first service area.' },
+        { title: 'Is StepFix live?', body: 'The apps are built but not yet open to the public. Tell us your area and we will note the interest.' },
+        { title: 'Help with a booking', body: 'Once StepFix is live, both apps have a help page for raising a problem with a booking in one tap.' },
+        { title: 'Your details', body: 'We use your name and email only to reply to you. They are not sold or added to a mailing list.' },
+      ],
+    },
+    faq: { eyebrow: 'Quick answers', title: 'You may not need to write at all.', more: 'All questions' },
+    explore: { eyebrow: 'Meanwhile', title: 'Take a look around.', items: [['StepFix', 'See the product and its screens.', '/products/stepfix'], ['About', 'Why the company exists.', '/about'], ['Founders', 'Who you will be talking to.', '/founders']] as [string, string, string][] },
     reasons: [
       { title: 'StepFix in my area', body: 'For housing societies, offices and neighbourhoods that want StepFix.', subject: 'StepFix in my area' },
       { title: 'Partnership', body: 'For businesses and service professionals who want to work with StepFix.', subject: 'Partnership enquiry' },
@@ -210,7 +302,7 @@ export const COPY = {
     },
     direct: { title: 'Or reach us directly', follow: 'Follow us', email: 'Email', whatsapp: 'WhatsApp', phone: 'Phone', address: 'Office' },
   },
-  footer: { line: 'Software that takes real-world work from request to done.', products: 'Product', company: 'Company', follow: 'Follow', legal: 'Legal', rights: 'All rights reserved.' },
+  footer: { line: 'Software that takes real-world work from request to done.', products: 'Product', company: 'Company', follow: 'Follow', legal: 'Legal', rights: 'All rights reserved.', photos: 'Photographs: orbital sunrise and New Delhi at night by NASA; Mumbai at night by Vidur Malhotra. Phone screens are from the StepFix apps.' },
   notFound: { title: 'This page does not exist.', body: 'The link may be old or mistyped.', home: 'Back to the home page' },
 };
 
