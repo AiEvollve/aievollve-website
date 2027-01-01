@@ -32,7 +32,7 @@ const DETAILS = {
    */
   founders: [
     {
-      name: 'Rishav Kumar', role: 'Founder & CTO', bio: 'Leads product and engineering at AIEVOLLVE.', linkedin: '', photo: '',
+      name: 'Rishav Kumar', role: 'Co-founder & CTO', bio: 'Leads product and engineering at AIEVOLLVE.', linkedin: '', photo: '',
       quote: 'Software should not stop at the record. If the tap is still leaking after the app says "booked", we have not built anything yet.',
       said: [
         'We built all four pieces ourselves: the customer app, the partner app, the dispatch server and the office console. The gaps between them are where jobs get lost.',
@@ -42,7 +42,7 @@ const DETAILS = {
       focus: ['The customer app and the partner app', 'The dispatch server that matches each request', 'The office console for bookings, identity review and payouts', 'Safety and clear pricing, built in from the start'],
     },
     {
-      name: 'Vijay Pratap Singh', role: 'Co-founder & CEO', bio: 'Leads the company and its business.', linkedin: '', photo: '',
+      name: 'Vijay Pratap Singh', role: 'Founder & CEO', bio: 'Leads the company and its business.', linkedin: '', photo: '',
       quote: 'Trust is the real product. A customer opens the door to a stranger, and a professional gives us a day of their work. We have to earn both, every single job.',
       said: [
         'We would rather open one area properly than announce ten. Growth we cannot serve well is not growth.',
