@@ -13,7 +13,7 @@ const clean = (v: unknown) => String(v ?? '').trim();
  * so it is not secret and does not belong in .env. An empty line simply hides that item.
  */
 const DETAILS = {
-  contactEmail: 'chrishabh2002@gmail.com',
+  contactEmail: 'info@aievollve.com',
   /** With the country code, for example 919876543210. */
   whatsapp: '',
   phone: '',
